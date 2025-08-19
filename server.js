@@ -1,24 +1,38 @@
-import express from 'express';
+import express from 'express'
+
+import pkg from '@prisma/client';
+const{ PrismaClient } = pkg;
+const prisma = new PrismaClient();
 const app = express();
+
+
 
 app.use(express.json()); //receber os dados em formato json
 
-const usuarios = []
+// // rotas
+app.get('/usuarios', async (req,res) =>{
+    const usuarios_db = await prisma.usuario.findMany(); 
+    
+    res.status(200).json(usuarios_db)
+   })
 
-// rotas
-app.get('/cadastro', (req,res) => {
-    //res.send('GET FUNCIOUNOU!!')
-    res.status(200).json(usuarios)
-})
-app.post('/cadastro', (req,res) => {
-    //console.log(req.body)
-    usuarios.push(req.body)
-    //res.status(201).send('POST FUNCIONOU!!')
-    res.status(201).json[req.body]
+
+app.post('/usuarios', async (req, res) =>{
+
+    await prisma.usuario.create({
+        data: {
+            nome: req.body.nome,
+            email: req.body.email,
+            idade: req.body.idade
+        }
+    })
+    res.status(201).json(req.body)
 })
 
 
 // porta local do servidor
-app.listen(3000, () => 
+    app.listen(3000, () => 
     {console.log('servidor rodando na porta 3000')
-    })
+})
+
+
